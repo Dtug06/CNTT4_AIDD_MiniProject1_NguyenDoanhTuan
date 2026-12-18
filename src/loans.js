@@ -1,5 +1,5 @@
 const { readData, writeData } = require('./store');
-const { today, addDays, formatDate } = require('./dates');
+const { today, addDays, formatDate, daysBetween } = require('./dates');
 const { availableCopies } = require('./catalog');
 
 function error(message) {
@@ -47,4 +47,23 @@ function borrow(rawBook = '', rawReader = '') {
   return { code: 0, lines: [message] };
 }
 
-module.exports = { borrow };
+function returnBook(rawCode = '') {
+  const code = rawCode.trim();
+  if (!code) return error('Cách dùng: node src/app.js return <mã phiếu>');
+  const loans = readData('loans');
+  const loan = findCode(loans, code);
+  if (!loan) return error(`Không có phiếu ${code}`);
+  if (loan.return_date !== null) {
+    return error(`Phiếu ${loan.code} đã trả ngày ${formatDate(loan.return_date)}`);
+  }
+
+  const date = today();
+  const delay = daysBetween(loan.due_date, date);
+  const suffix = delay > 0 ? ` (trễ ${delay} ngày)` : '';
+  loan.return_date = date;
+  writeData('loans', loans);
+  const message = `Đã trả phiếu ${loan.code}: ${loan.book} của ${loan.reader}${suffix}`;
+  return { code: 0, lines: [message] };
+}
+
+module.exports = { borrow, returnBook };
