@@ -1,6 +1,7 @@
 # Thư viện câu lạc bộ · bản ôn tập với Codex
 
 ## Lệnh
+- Tìm theo tên sách hoặc tác giả bằng `node scripts/try.js search mang`.
 - Chạy `npm test` bằng Node.js 18 trở lên, không cần cài phụ thuộc.
 - Dùng `node scripts/try.js books` để xem tồn kho. Mọi thử nghiệm ghi phiếu phải qua scripts/try.js trên bản sao tạm.
 - Dùng `git status --short` và `git diff` để kiểm tra phạm vi trước khi lưu tiến độ.
