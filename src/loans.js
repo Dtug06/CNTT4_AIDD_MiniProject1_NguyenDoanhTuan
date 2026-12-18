@@ -66,4 +66,16 @@ function returnBook(rawCode = '') {
   return { code: 0, lines: [message] };
 }
 
-module.exports = { borrow, returnBook };
+function overdue() {
+  const date = today();
+  const lines = readData('loans')
+    .filter(loan => isOverdue(loan, date))
+    .sort((a, b) => a.due_date.localeCompare(b.due_date) || a.code.localeCompare(b.code))
+    .map(loan => {
+      const days = daysBetween(loan.due_date, date);
+      return `${loan.code} | ${loan.book} | ${loan.reader} | hạn ${formatDate(loan.due_date)} | trễ ${days} ngày`;
+    });
+  return { code: 0, lines: lines.length ? lines : ['Không có phiếu quá hạn'] };
+}
+
+module.exports = { borrow, returnBook, overdue };
